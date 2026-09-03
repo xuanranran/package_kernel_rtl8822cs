@@ -126,7 +126,7 @@ MODULE_DEVICE_TABLE(sdio, sdio_ids);
 static int rtw_drv_init(struct sdio_func *func, const struct sdio_device_id *id);
 static void rtw_dev_remove(struct sdio_func *func);
 #ifdef CONFIG_SDIO_HOOK_DEV_SHUTDOWN
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 19, 0))
 static void rtw_dev_shutdown(struct sdio_func *func);
 #else
 static void rtw_dev_shutdown(struct device *dev);
@@ -153,13 +153,13 @@ static struct sdio_drv_priv sdio_drvpriv = {
 	.r871xs_drv.remove = rtw_dev_remove,
 	.r871xs_drv.name = (char *)DRV_NAME,
 	.r871xs_drv.id_table = sdio_ids,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 19, 0))
 #ifdef CONFIG_SDIO_HOOK_DEV_SHUTDOWN
 	.r871xs_drv.shutdown = rtw_dev_shutdown,
 #endif
 #endif
 	.r871xs_drv.drv = {
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 12, 0))
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 19, 0))
 #ifdef CONFIG_SDIO_HOOK_DEV_SHUTDOWN
 		.shutdown = rtw_dev_shutdown,
 #endif
@@ -1263,7 +1263,7 @@ static void rtw_dev_remove(struct sdio_func *func)
 }
 
 #ifdef CONFIG_SDIO_HOOK_DEV_SHUTDOWN
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 19, 0))
 static void rtw_dev_shutdown(struct sdio_func *func)
 {
 	RTW_INFO("==> %s !\n", __func__);

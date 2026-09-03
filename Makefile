@@ -37,6 +37,12 @@ NOSTDINC_FLAGS := \
 NOSTDINC_FLAGS += -DCONFIG_IOCTL_CFG80211 -DRTW_USE_CFG80211_STA_EVENT \
 	-D_LINUX_BYTEORDER_SWAB_H -DRTW_SINGLE_WIPHY
 
+# cfg80211 comes from mac80211 backports and can be newer than the running
+# kernel, so LINUX_VERSION_CODE cannot be used to detect its API. Since
+# backports 7.2 the key/station ops take a struct wireless_dev *, cfg80211_del_sta()
+# takes a wdev and remain_on_channel() has an additional bssid argument.
+NOSTDINC_FLAGS += -DRTW_CFG80211_WDEV_OPS
+
 ifeq ($(CONFIG_BIG_ENDIAN), y)
 NOSTDINC_FLAGS += -DCONFIG_BIG_ENDIAN
 endif

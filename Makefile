@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=rtl8822cs
 PKG_VERSION:=5.15.8.3
-PKG_RELEASE:=17
+PKG_RELEASE:=18
 
 PKG_LICENSE:=GPLv2
 PKG_LICENSE_FILES:=
@@ -42,6 +42,11 @@ NOSTDINC_FLAGS += -DCONFIG_IOCTL_CFG80211 -DRTW_USE_CFG80211_STA_EVENT \
 # backports 7.2 the key/station ops take a struct wireless_dev *, cfg80211_del_sta()
 # takes a wdev and remain_on_channel() has an additional bssid argument.
 NOSTDINC_FLAGS += -DRTW_CFG80211_WDEV_OPS
+
+# OpenWrt can backport the CIP key API independently of the kernel version.
+ifneq ($(shell grep -s 'NL80211_KEYTYPE_CIGTK' $(STAGING_DIR)/usr/include/mac80211/uapi/linux/nl80211.h),)
+NOSTDINC_FLAGS += -DRTW_CFG80211_KEY_TYPE
+endif
 
 ifeq ($(CONFIG_BIG_ENDIAN), y)
 NOSTDINC_FLAGS += -DCONFIG_BIG_ENDIAN

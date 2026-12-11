@@ -1721,13 +1721,18 @@ static int cfg80211_rtw_add_key(struct wiphy *wiphy,
 	, int link_id
 #endif
 	, u8 key_index
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#ifdef RTW_CFG80211_KEY_TYPE
+	, enum nl80211_key_type key_type
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 	, bool pairwise
 #endif
 	, const u8 *mac_addr, struct key_params *params)
 {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)) || defined(RTW_CFG80211_WDEV_OPS)
 	struct net_device *ndev = wdev->netdev;
+#endif
+#ifdef RTW_CFG80211_KEY_TYPE
+	bool pairwise = key_type == NL80211_KEYTYPE_PAIRWISE;
 #endif
 	char *alg_name;
 	u32 param_len;
@@ -1739,6 +1744,12 @@ static int cfg80211_rtw_add_key(struct wiphy *wiphy,
 #ifdef CONFIG_TDLS
 	struct sta_info *ptdls_sta;
 #endif /* CONFIG_TDLS */
+
+#ifdef RTW_CFG80211_KEY_TYPE
+	if (key_type != NL80211_KEYTYPE_GROUP &&
+	    key_type != NL80211_KEYTYPE_PAIRWISE)
+		return -EOPNOTSUPP;
+#endif
 
 	if (mac_addr)
 		RTW_INFO(FUNC_NDEV_FMT" adding key for %pM\n", FUNC_NDEV_ARG(ndev), mac_addr);
@@ -1897,7 +1908,9 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
 	, int link_id
 #endif
 	, u8 keyid
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#ifdef RTW_CFG80211_KEY_TYPE
+	, enum nl80211_key_type key_type
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 	, bool pairwise
 #endif
 	, const u8 *mac_addr, void *cookie
@@ -1905,6 +1918,9 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
 {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)) || defined(RTW_CFG80211_WDEV_OPS)
 	struct net_device *ndev = wdev->netdev;
+#endif
+#ifdef RTW_CFG80211_KEY_TYPE
+	bool pairwise = key_type == NL80211_KEYTYPE_PAIRWISE;
 #endif
 #define GET_KEY_PARAM_FMT_S " keyid=%d"
 #define GET_KEY_PARAM_ARG_S , keyid
@@ -1931,6 +1947,12 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
 
 	struct key_params params;
 	int ret = -ENOENT;
+
+#ifdef RTW_CFG80211_KEY_TYPE
+	if (key_type != NL80211_KEYTYPE_GROUP &&
+	    key_type != NL80211_KEYTYPE_PAIRWISE)
+		return -EOPNOTSUPP;
+#endif
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)) || defined(CONFIG_MLD_KERNEL_PATCH)
 	RTW_INFO(FUNC_NDEV_FMT" link_id=%d\n", FUNC_NDEV_ARG(ndev), link_id);
@@ -2099,7 +2121,9 @@ static int cfg80211_rtw_del_key(struct wiphy *wiphy,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)) || defined(CONFIG_MLD_KERNEL_PATCH)
 	, int link_id
 #endif
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#ifdef RTW_CFG80211_KEY_TYPE
+	, u8 key_index, enum nl80211_key_type key_type, const u8 *mac_addr)
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 	, u8 key_index, bool pairwise, const u8 *mac_addr)
 #else  /* (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) */
 	, u8 key_index, const u8 *mac_addr)
@@ -2110,6 +2134,12 @@ static int cfg80211_rtw_del_key(struct wiphy *wiphy,
 #endif
 	_adapter *padapter = (_adapter *)rtw_netdev_priv(ndev);
 	struct security_priv *psecuritypriv = &padapter->securitypriv;
+
+#ifdef RTW_CFG80211_KEY_TYPE
+	if (key_type != NL80211_KEYTYPE_GROUP &&
+	    key_type != NL80211_KEYTYPE_PAIRWISE)
+		return -EOPNOTSUPP;
+#endif
 
 	RTW_INFO(FUNC_NDEV_FMT" key_index=%d, addr=%pM\n", FUNC_NDEV_ARG(ndev), key_index, mac_addr);
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)) || defined(CONFIG_MLD_KERNEL_PATCH)
